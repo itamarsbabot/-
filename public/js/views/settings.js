@@ -1,6 +1,7 @@
 import { h, toast } from "../render.js";
 import { store } from "../store.js";
 import { checkGeminiKey, modelLabel } from "../api.js";
+import { speak, unlockSpeech, voiceInfo } from "../speech.js";
 
 export function settingsView() {
   const S = store.settings;
@@ -91,6 +92,7 @@ export function settingsView() {
         store.setSetting("accessCode", code.value.trim());
         toast("נשמר ✓");
       } }, "שמירה")),
+    voiceTest(),
     h("hr"),
     h("h3", {}, "התקנה על האייפד / האייפון"),
     h("ol", {},
@@ -137,4 +139,39 @@ function themeSwitch() {
   return h("div", { class: "switch-row" },
     h("span", {}, "🌙 מצב כהה ", note, " ", reset),
     h("label", { class: "switch" }, input, h("span", { class: "track" })));
+}
+
+// Voice check: plays a test sentence and shows what this device supports,
+// with the iPad settings to look at if something is missing.
+function voiceTest() {
+  const info = h("dl", {});
+  const show = () => {
+    const v = voiceInfo();
+    const row = (k, val) => [h("dt", {}, k), h("dd", {}, val)];
+    info.replaceChildren(
+      ...row("הקראה", v.canSpeak ? "נתמכת ✓" : "לא נתמכת ✗"),
+      ...row("קול בעברית", v.hebrewVoice ? `${v.hebrewVoice} ✓` : v.voices ? "לא נמצא ✗ – צריך להוריד (ראי למטה)" : "עוד לא ידוע – לחצי \"השמעת בדיקה\""),
+      ...row("פתוח מ", v.standalone ? "אייקון במסך הבית" : "Safari"),
+      ...row("דיבור במקום הקלדה", v.canListen ? "דרך כפתור 🎙️ באפליקציה" : "דרך המיקרופון שבמקלדת של האייפד 🎤"),
+    );
+  };
+  show();
+  return h("div", { class: "voice-test" },
+    h("hr"),
+    h("h3", {}, "🔊 בדיקת קול"),
+    h("div", { class: "row" },
+      h("button", { type: "button", class: "btn", onclick: () => {
+        unlockSpeech();
+        speak(`שלום ${store.settings.name}, זו בדיקת קול. אם את שומעת אותי, ההקראה עובדת.`);
+        setTimeout(show, 600);
+      } }, "▶️ השמעת בדיקה")),
+    info,
+    h("details", {},
+      h("summary", {}, "לא שומעים או שהדיבור לא עובד? מה לבדוק באייפד"),
+      h("ol", {},
+        h("li", {}, "שהאייפד לא במצב שקט (מרכז הבקרה ← פעמון) ושעוצמת הקול גבוהה."),
+        h("li", {}, "קול עברי: הגדרות ← נגישות ← תוכן מוקרא ← קולות ← עברית ← להוריד קול (למשל Carmit)."),
+        h("li", {}, "הכתבה: הגדרות ← כללי ← מקלדת ← \"הפעלת הכתבה\" דלוק, ושמקלדת עברית מותקנת."),
+        h("li", {}, "מיקרופון: הגדרות ← אפליקציות ← Safari ← מיקרופון ← \"לשאול\" או \"לאפשר\"."),
+        h("li", {}, "אחרי שינוי – לסגור את האפליקציה לגמרי ולפתוח שוב."))));
 }

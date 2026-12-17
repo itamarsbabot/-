@@ -2,7 +2,7 @@
 import { h, toast } from "./render.js";
 import { PencilPad } from "./pad.js";
 import { fileToAttachment, ATTACH_ACCEPT } from "./goodnotes.js";
-import { canListen, listen } from "./speech.js";
+import { canListen, listen, canUseRecognition } from "./speech.js";
 
 const SYMBOLS = [
   ["√", "√"], ["²", "²"], ["³", "³"], ["^", "^"], ["π", "π"], ["°", "°"],
@@ -63,6 +63,8 @@ export class Composer {
   // Dictation: speak in Hebrew, the text appears in the box.
   toggleMic() {
     if (this.stopListening) { this.stopListening(); return; }
+    // In the Home Screen app, Safari's recognition doesn't work – use the keyboard's 🎤.
+    if (!canUseRecognition()) { this.keyboardDictation(); return; }
     const before = this.text.value ? this.text.value.trimEnd() + " " : "";
     this.micBtn.classList.add("on");
     try {
@@ -74,15 +76,33 @@ export class Composer {
           if (finalText && this.onDictated) this.onDictated();
         },
         onError: (err) => {
-          if (err === "not-allowed" || err === "service-not-allowed") toast("צריך לאשר גישה למיקרופון (או להשתמש במיקרופון שבמקלדת)", 5000);
-          else if (err !== "no-speech" && err !== "aborted") toast("הדיבור לא נקלט – נסי שוב");
+          if (err === "no-speech" || err === "aborted") toast("לא שמעתי – לחצי 🎙️ ודברי");
+          else this.keyboardDictation();
         },
       });
     } catch {
       this.micBtn.classList.remove("on");
       this.stopListening = null;
-      toast("אפשר להשתמש במיקרופון שבמקלדת של האייפד 🎙️");
+      this.keyboardDictation();
     }
+  }
+
+  // The iPad's own dictation: works everywhere, in Hebrew. Opens the keyboard and shows how.
+  keyboardDictation() {
+    this.text.focus();
+    if (!this.dictHint) {
+      this.dictHint = h("div", { class: "dict-hint", role: "status" },
+        "🎤 לחצי על ", h("b", {}, "המיקרופון שבמקלדת"), " ודברי. עם מקלדת חיצונית: מקש 🎤 במקלדת, או כפתור 🎤 בפס הקטן שבתחתית המסך. כשתסיימי – לחצי שליחה.",
+        h("button", { type: "button", class: "link-btn", onclick: () => this.hideDictHint() }, "הבנתי"));
+      this.text.before(this.dictHint);
+    }
+    clearTimeout(this.dictTimer);
+    this.dictTimer = setTimeout(() => this.hideDictHint(), 12000);
+  }
+
+  hideDictHint() {
+    this.dictHint?.remove();
+    this.dictHint = null;
   }
 
   autosize() {

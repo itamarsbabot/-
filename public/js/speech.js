@@ -1,5 +1,6 @@
 // Voice: read answers aloud (speechSynthesis) and dictate questions (SpeechRecognition).
 // Both are built into Safari on iPad/iPhone – no extra cost.
+import { toast } from "./render.js";
 
 const synth = window.speechSynthesis;
 let heVoice = null;
@@ -20,7 +21,7 @@ export const canSpeak = !!synth;
 
 // iOS only allows speech that starts from a tap. Call this inside a tap handler once.
 export function unlockSpeech() {
-  if (!synth) return;
+  if (!synth || synth.speaking) return;
   const u = new SpeechSynthesisUtterance(" ");
   u.volume = 0;
   synth.speak(u);
@@ -69,38 +70,90 @@ export function toSpeech(md) {
 
 export function stopSpeaking() {
   if (!synth) return;
-  synth.cancel();
-  if (current) { current.button?.classList.remove("on"); current.onEnd?.(); current = null; }
+  if (synth.speaking || synth.pending) synth.cancel();
+  if (current) { clearTimeout(current.watch); current.button?.classList.remove("on"); current.onEnd?.(); current = null; }
 }
 
 export function isSpeaking(button) {
   return current && current.button === button;
 }
 
+// Utterances are kept here so the browser does not drop them before they finish.
+let queue = [];
+
 // Speak a Markdown answer. Long text is split into sentences (iOS cuts long utterances).
+// iPad quirks handled here: speaking right after cancel() is silently dropped, so we
+// wait a moment; voices load late, so we look for the Hebrew voice on every call;
+// and if nothing starts, we say what to check instead of staying silent.
 export function speak(md, { button, onEnd } = {}) {
-  if (!synth) return false;
-  stopSpeaking();
+  if (!synth) { toast("הדפדפן הזה לא יודע להקריא", 4000); return false; }
   const text = toSpeech(md);
   const chunks = text.match(/[^.!?\n:]+[.!?\n:]*/g)?.map((c) => c.trim()).filter(Boolean) || [];
   if (!chunks.length) return false;
-  current = { button, onEnd };
+  const busy = synth.speaking || synth.pending || !!current;
+  stopSpeaking();
+  const me = { button, onEnd, watch: 0 };
+  current = me;
   button?.classList.add("on");
-  const me = current;
-  chunks.forEach((c, i) => {
-    const u = new SpeechSynthesisUtterance(c);
-    u.lang = "he-IL";
-    if (heVoice) u.voice = heVoice;
-    u.rate = 1;
-    if (i === chunks.length - 1) u.onend = () => { if (current === me) { button?.classList.remove("on"); current = null; onEnd?.(); } };
-    synth.speak(u);
-  });
+  const finish = () => { if (current === me) { clearTimeout(me.watch); button?.classList.remove("on"); current = null; onEnd?.(); } };
+  const start = () => {
+    if (current !== me) return;
+    pickVoice();
+    if (synth.paused) synth.resume();
+    queue = chunks.map((c, i) => {
+      const u = new SpeechSynthesisUtterance(c);
+      u.lang = "he-IL";
+      try { if (heVoice) u.voice = heVoice; } catch { /* lang alone is enough */ }
+      u.rate = 1;
+      u.onerror = (e) => {
+        if (e.error === "interrupted" || e.error === "canceled") return;
+        finish();
+        toast(e.error === "not-allowed" ? "לחצי שוב על 🔊 כדי לשמוע" : "ההקראה לא עבדה – ראי ⚙︎ הגדרות ← בדיקת קול", 5000);
+      };
+      if (i === chunks.length - 1) u.onend = finish;
+      return u;
+    });
+    queue.forEach((u) => synth.speak(u));
+    // Nothing after 2.5 seconds? Usually silent mode, volume, or no Hebrew voice.
+    me.watch = setTimeout(() => {
+      if (current === me && !synth.speaking) {
+        finish();
+        toast("לא שומעים? בדקי שהאייפד לא במצב שקט ושהעוצמה גבוהה. עוד בדיקות: ⚙︎ ← בדיקת קול", 6000);
+      }
+    }, 2500);
+  };
+  if (busy) setTimeout(start, 250); else start();
   return true;
+}
+
+// For the voice test in settings.
+export function voiceInfo() {
+  pickVoice();
+  const voices = synth ? synth.getVoices() : [];
+  return {
+    canSpeak: !!synth,
+    voices: voices.length,
+    hebrewVoice: heVoice ? heVoice.name : null,
+    standalone: isStandalone(),
+    canListen: canUseRecognition(),
+  };
 }
 
 // ---------- dictation ----------
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-export const canListen = !!Rec;
+
+// Opened from the Home Screen icon (not a Safari tab)?
+export function isStandalone() {
+  return window.navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches;
+}
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// Safari's speech recognition does not work in a Home Screen app on iPad/iPhone,
+// so there we use the keyboard's own dictation (the 🎤 key) instead.
+export function canUseRecognition() {
+  return !!Rec && !(isIOS && isStandalone());
+}
+export const canListen = true; // the mic button always shows; it falls back to keyboard dictation
 
 // Starts listening; onText(text, final) gets the transcript. Returns a stop() function.
 export function listen({ onText, onEnd, onError }) {
