@@ -1,4 +1,4 @@
-// Full 5-unit syllabus (math, physics, biotechnology), grades י–יב. Grade-10 topics are the default focus.
+// Syllabi for every subject, grades י–יב (math, physics and biotech at 5 units). Grade-10 topics are the default focus.
 // Based on the Ministry of Education 5-unit programs. Each class's order may differ –
 // mark what was learned in the "סילבוס" screen, or edit this file to match the teacher's plan.
 
@@ -163,6 +163,7 @@ export const SYLLABUS = {
   biotech: {
     name: "ביוטכנולוגיה",
     full: "ביוטכנולוגיה 5 יח״ל",
+    short: "ביוטק",
     units: [
       {
         grade: "י", title: "התא והמולקולות של החיים",
@@ -216,6 +217,178 @@ export const SYLLABUS = {
           { id: "b-bioinfo", name: "ביואינפורמטיקה", subs: ["מאגרי מידע ביולוגיים", "השוואת רצפים (BLAST)", "עצים פילוגנטיים"] },
           { id: "b-project", name: "עבודת מעבדה ופרויקט", subs: ["תכנון ניסוי מלא", "עבודה עם תרביות ו-DNA במעבדה", "כתיבת דוח ומצגת"] },
           { id: "b-bagrut", name: "הכנה לבגרות 5 יח״ל", subs: ["שאלות על ניסויים ונתונים", "שאלות על קטע מאמר", "בחינות בגרות משנים קודמות"] },
+        ],
+      },
+    ],
+  },
+
+  english: {
+    name: "אנגלית",
+    full: "אנגלית 5 יח״ל",
+    short: "אנגלית",
+    units: [
+      {
+        grade: "י", title: "Reading & Vocabulary",
+        topics: [
+          { id: "e-reading", name: "הבנת הנקרא (Reading comprehension)", subs: ["Main idea and details", "Inference – reading between the lines", "Vocabulary in context", "Text types: article, story, advertisement"] },
+          { id: "e-vocab", name: "אוצר מילים (Vocabulary)", subs: ["Band I & II word lists", "Word families and prefixes/suffixes", "Collocations and phrasal verbs", "Connectors (however, therefore, although)"] },
+        ],
+      },
+      {
+        grade: "י", title: "Grammar & Writing",
+        topics: [
+          { id: "e-tenses", name: "זמנים (Tenses)", subs: ["Present simple / progressive", "Past simple / progressive", "Present perfect vs. past simple", "Future forms"] },
+          { id: "e-grammar1", name: "דקדוק בסיסי (Grammar)", subs: ["Passive voice", "Conditionals 0, 1, 2", "Modals", "Relative clauses", "Comparatives and superlatives"] },
+          { id: "e-writing1", name: "כתיבה (Writing)", subs: ["Building a paragraph", "Opinion paragraph", "Email / letter", "Spelling and punctuation"] },
+          { id: "e-oral1", name: "דיבור והאזנה (Speaking & listening)", subs: ["Talking about yourself", "Presentations", "Listening for details"] },
+        ],
+      },
+      {
+        grade: "יא", title: "Literature & Advanced Grammar",
+        topics: [
+          { id: "e-lit", name: "ספרות (Literature)", subs: ["Short stories and poems", "Theme, characters, setting, conflict", "HOTS: compare & contrast, cause & effect, explaining patterns, uncovering motives", "Bridging text and context"] },
+          { id: "e-grammar2", name: "דקדוק מתקדם (Advanced grammar)", subs: ["Conditional 3 and mixed conditionals", "Reported speech", "Gerunds and infinitives", "Wish / if only", "Inversion and emphasis"] },
+          { id: "e-writing2", name: "כתיבה מתקדמת (Writing)", subs: ["Opinion essay", "Argumentative essay – for and against", "Summary", "Formal vs. informal register"] },
+          { id: "e-vocab2", name: "אוצר מילים מתקדם", subs: ["Band III vocabulary", "Academic words", "Synonyms and antonyms in context"] },
+        ],
+      },
+      {
+        grade: "יב", title: "Bagrut preparation",
+        topics: [
+          { id: "e-unseen", name: "Unseen – הבנת הנקרא לבגרות", subs: ["Module G style unseen texts", "Open questions – answering in your own words", "Multiple choice strategies", "Time management"] },
+          { id: "e-written", name: "הבעה בכתב לבגרות", subs: ["Essay 120–140 words", "Planning and paragraph structure", "Checking grammar and spelling"] },
+          { id: "e-oral2", name: "בגרות בעל פה (Oral)", subs: ["Interview questions", "Presenting the project", "Talking about literature pieces"] },
+        ],
+      },
+    ],
+  },
+
+  history: {
+    name: "היסטוריה",
+    full: "היסטוריה – בגרות",
+    short: "היסטוריה",
+    units: [
+      {
+        grade: "י", title: "העת החדשה והלאומיות",
+        topics: [
+          { id: "h-modern", name: "המעבר לעת החדשה", subs: ["הנאורות", "המהפכה הצרפתית ורעיונותיה", "המהפכה התעשייתית", "האמנציפציה של היהודים"] },
+          { id: "h-nationalism", name: "הלאומיות באירופה", subs: ["מאפייני התנועה הלאומית", "איחוד איטליה וגרמניה", "לאומיות אתנית ואזרחית"] },
+          { id: "h-zionism", name: "הלאומיות היהודית והציונות", subs: ["האנטישמיות המודרנית", "חיבת ציון והעליות הראשונות", "הרצל והציונות המדינית", "זרמים בציונות"] },
+          { id: "h-skills1", name: "מיומנויות היסטוריות", subs: ["ניתוח מקור היסטורי", "סיבה ותוצאה", "השוואה בין תופעות", "כתיבת תשובה מלאה – טענה, הסבר, דוגמה"] },
+        ],
+      },
+      {
+        grade: "יא", title: "השואה",
+        topics: [
+          { id: "h-nazism", name: "הנאציזם ועלייתו", subs: ["רפובליקת ויימאר ומשבריה", "האידאולוגיה הנאצית והגזענות", "עליית הנאצים לשלטון", "המדינה הטוטליטרית"] },
+          { id: "h-jews33", name: "המדיניות כלפי היהודים 1933–1939", subs: ["חוקי נירנברג", "ליל הבדולח", "הגירה ופליטים"] },
+          { id: "h-holocaust", name: "מלחמת העולם השנייה והשואה", subs: ["הגטאות", "האיינזצגרופן", "הפתרון הסופי ומחנות ההשמדה", "תגובות היהודים – קיום, הצלה, מרד", "חסידי אומות העולם", "העולם החופשי והשואה"] },
+        ],
+      },
+      {
+        grade: "יב", title: "מדינת ישראל",
+        topics: [
+          { id: "h-mandate", name: "תקופת המנדט", subs: ["הצהרת בלפור והמנדט הבריטי", "בניית היישוב", "המאבק בבריטים", "תוכנית החלוקה"] },
+          { id: "h-state", name: "הקמת המדינה ומלחמת העצמאות", subs: ["מלחמת העצמאות ושלביה", "הכרזת העצמאות", "בעיית הפליטים הפלסטינים", "הסכמי שביתת הנשק"] },
+          { id: "h-early", name: "שנותיה הראשונות של המדינה", subs: ["העלייה ההמונית וקליטתה", "הצנע", "בניית מוסדות המדינה"] },
+          { id: "h-skills2", name: "הכנה לבגרות", subs: ["שאלות מקור", "שאלות הסבר והשוואה", "כתיבת תשובה מלאה בזמן"] },
+        ],
+      },
+    ],
+  },
+
+  civics: {
+    name: "אזרחות",
+    full: "אזרחות – בגרות",
+    short: "אזרחות",
+    units: [
+      {
+        grade: "י", title: "מדינה יהודית ודמוקרטית",
+        topics: [
+          { id: "c-jewish", name: "רעיון המדינה היהודית", subs: ["מגילת העצמאות", "הלאום היהודי והזכות להגדרה עצמית", "חוק השבות", "סמלי המדינה", "גישות לאופי היהודי של המדינה"] },
+          { id: "c-democracy", name: "עקרונות הדמוקרטיה", subs: ["שלטון העם והכרעת הרוב", "פלורליזם וסובלנות", "הגבלת השלטון והפרדת רשויות", "שלטון החוק", "הסכמיות"] },
+          { id: "c-skills", name: "מיומנויות לבגרות", subs: ["זיהוי מושג בקטע והסברו", "הצגה והסבר של עמדה", "השוואה בין מושגים"] },
+        ],
+      },
+      {
+        grade: "יא", title: "זכויות ומבנה השלטון",
+        topics: [
+          { id: "c-rights", name: "זכויות אדם ואזרח", subs: ["זכויות טבעיות וחוקיות", "חופש הביטוי, הדת והעיסוק", "שוויון ואפליה", "זכויות חברתיות", "התנגשות בין זכויות והגבלתן"] },
+          { id: "c-gov", name: "מבנה השלטון בישראל", subs: ["הכנסת ותפקידיה", "הממשלה", "מערכת המשפט ובית המשפט העליון", "חוקי היסוד", "מבקר המדינה ונציב תלונות הציבור"] },
+          { id: "c-local", name: "שלטון מקומי ובחירות", subs: ["שיטת הבחירות", "מפלגות", "השלטון המקומי"] },
+        ],
+      },
+      {
+        grade: "יב", title: "החברה הישראלית ומעורבות אזרחית",
+        topics: [
+          { id: "c-society", name: "החברה הישראלית", subs: ["שסעים בחברה הישראלית", "מיעוטים בישראל", "יחסי דת ומדינה"] },
+          { id: "c-participation", name: "השתתפות פוליטית", subs: ["קבוצות אינטרס ולחץ", "התקשורת בדמוקרטיה", "החברה האזרחית", "אי-ציות אזרחי"] },
+          { id: "c-bagrut", name: "הכנה לבגרות", subs: ["שאלות זיהוי והסבר", "שאלות ניתוח מקרה", "חזרה על מושגי היסוד"] },
+        ],
+      },
+    ],
+  },
+
+  tanakh: {
+    name: "תנ״ך",
+    full: "תנ״ך – בגרות",
+    short: "תנ״ך",
+    units: [
+      {
+        grade: "י", title: "תורה",
+        topics: [
+          { id: "t-genesis", name: "ספר בראשית", subs: ["סיפורי הבריאה", "גן עדן, המבול ומגדל בבל", "סיפורי האבות", "יוסף ואחיו"] },
+          { id: "t-exodus", name: "ספר שמות", subs: ["שעבוד מצרים ומשה", "היציאה ממצרים", "מעמד הר סיני"] },
+          { id: "t-law", name: "חוק ומשפט במקרא", subs: ["עשרת הדברות", "משפטים חברתיים – יתום, אלמנה וגר", "השוואה לחוקים מהמזרח הקדום"] },
+          { id: "t-skills", name: "מיומנויות בלימוד תנ״ך", subs: ["קריאה צמודה של פסוקים", "מילה מנחה ומבנה הסיפור", "השוואה בין טקסטים", "שימוש בפרשנים"] },
+        ],
+      },
+      {
+        grade: "יא", title: "נביאים ראשונים ואחרונים",
+        topics: [
+          { id: "t-samuel", name: "ספר שמואל", subs: ["שמואל וייסוד המלוכה", "שאול", "דוד וגלית", "דוד ובת שבע ונבואת נתן"] },
+          { id: "t-kings", name: "ספר מלכים", subs: ["שלמה ובניית המקדש", "פילוג הממלכה", "אליהו ונבות היזרעאלי"] },
+          { id: "t-prophets", name: "הנבואה הקלאסית", subs: ["עמוס – צדק חברתי", "ישעיהו – חזון אחרית הימים", "ירמיהו – החורבן", "נבואות נחמה"] },
+        ],
+      },
+      {
+        grade: "יב", title: "כתובים והכנה לבגרות",
+        topics: [
+          { id: "t-wisdom", name: "ספרות החכמה", subs: ["משלי", "קהלת", "איוב – שאלת הצדיק וסובל"] },
+          { id: "t-scrolls", name: "מגילות ושירה", subs: ["מגילת רות", "מגילת אסתר", "תהילים"] },
+          { id: "t-return", name: "שיבת ציון", subs: ["עזרא ונחמיה", "בניית בית שני"] },
+          { id: "t-bagrut", name: "הכנה לבגרות", subs: ["שאלות על קטע", "שאלות השוואה", "כתיבת תשובה עם ציטוט פסוקים"] },
+        ],
+      },
+    ],
+  },
+
+  lashon: {
+    name: "לשון",
+    full: "לשון והבעה – בגרות",
+    short: "לשון",
+    units: [
+      {
+        grade: "י", title: "הבנה, הבעה ומערכת הצורות",
+        topics: [
+          { id: "l-reading", name: "הבנת הנקרא", subs: ["טקסט עיוני – מידעי וטיעוני", "מבנה טקסט ופסקה", "קשרים לוגיים ומילות קישור", "טענה, נימוק ודוגמה"] },
+          { id: "l-writing", name: "כתיבה", subs: ["סיכום", "מיזוג מקורות", "כתיבה טיעונית", "לשון תקנית ופיסוק"] },
+          { id: "l-forms", name: "דרכי תצורה", subs: ["שורש ומשקל", "בסיס וצורן", "הלחם", "ראשי תיבות", "מילים שאולות"] },
+        ],
+      },
+      {
+        grade: "יא", title: "מערכת הפועל והשם",
+        topics: [
+          { id: "l-verb", name: "מערכת הפועל", subs: ["בניינים ותפקידיהם", "זמנים וגופים", "גזרות: שלמים, פ״נ, פ״י, ע״ו-ע״י, ל״ה, כפולים", "מציאת שורש"] },
+          { id: "l-noun", name: "מערכת השם", subs: ["משקלים", "נטיית השם – יחיד, רבים, סמיכות", "שם המספר", "שם התואר"] },
+        ],
+      },
+      {
+        grade: "יב", title: "תחביר והכנה לבגרות",
+        topics: [
+          { id: "l-syntax", name: "תחביר", subs: ["חלקי המשפט: נושא, נשוא, מושא, תיאורים, לוואי", "משפט פשוט", "משפט מאוחה", "משפט מורכב וסוגי פסוקיות", "משפט מורכב-מאוחה"] },
+          { id: "l-meaning", name: "משמעות ותקינות", subs: ["משמעות מילים בהקשר", "שגיאות נפוצות ותקינות", "רובדי לשון"] },
+          { id: "l-bagrut", name: "הכנה לבגרות", subs: ["פרק ההבנה", "פרק הכתיבה", "פרקי הצורות והתחביר"] },
         ],
       },
     ],

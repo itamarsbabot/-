@@ -9,6 +9,11 @@ const STATES = [
   ["done", "✓ למדנו"],
 ];
 
+const OFFICIAL = {
+  math: ["https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativa-Elyona/new-curriculum/5-units.pdf", "מתמטיקה 5 יח״ל – פריסת הוראה (משרד החינוך)"],
+  physics: ["https://pop.education.gov.il/tchumey_daat/physics/high-school/pedagogy/curriculum/", "פיזיקה – תוכנית לימודים (המרחב הפדגוגי)"],
+};
+
 export function syllabusView() {
   const subject = store.subject;
   const s = SYLLABUS[subject];
@@ -53,11 +58,8 @@ export function syllabusView() {
             h("button", { class: "btn small ghost", onclick: () => openChatWith("tutor", `אני רוצה ללמוד את הנושא: ${t.name} (${t.subs.join(", ")}). תתחילי מהבסיס ותבני לי הבנה עמוקה.`) }, "🎓 ללמוד"),
             h("a", { class: "btn small ghost", href: `#/practice?topic=${encodeURIComponent(t.name)}` }, "🎯 לתרגל")))))))),
     h("hr"),
-    h("h3", {}, "מקורות רשמיים"),
-    h("ul", {},
-      h("li", {}, h("a", { href: "https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativa-Elyona/new-curriculum/5-units.pdf", target: "_blank", rel: "noopener" }, "מתמטיקה 5 יח״ל – פריסת הוראה (משרד החינוך)")),
-      h("li", {}, h("a", { href: "https://pop.education.gov.il/tchumey_daat/physics/high-school/pedagogy/curriculum/", target: "_blank", rel: "noopener" }, "פיזיקה – תוכנית לימודים (המרחב הפדגוגי)"))),
-    h("p", { class: "muted small" }, "בכיתה מדעית הסדר יכול להיות שונה – הכי מדויק לסמן לפי פריסת החומר שהמורה נתן/ה."),
+    ...(OFFICIAL[subject] ? [h("h3", {}, "מקור רשמי"), h("p", {}, h("a", { href: OFFICIAL[subject][0], target: "_blank", rel: "noopener" }, OFFICIAL[subject][1]))] : []),
+    h("p", { class: "muted small" }, "הסדר בכל בית ספר יכול להיות שונה – הכי מדויק לסמן לפי פריסת החומר שהמורה נתן/ה."),
   );
   return { el };
 }

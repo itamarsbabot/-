@@ -4,6 +4,7 @@ import { toast } from "./render.js";
 
 const synth = window.speechSynthesis;
 let heVoice = null;
+let enVoice = null;
 let current = null; // { button, onEnd }
 
 function pickVoice() {
@@ -11,6 +12,8 @@ function pickVoice() {
   const voices = synth.getVoices();
   heVoice = voices.find((v) => /^he/i.test(v.lang) && /premium|enhanced/i.test(v.name))
     || voices.find((v) => /^he/i.test(v.lang)) || null;
+  enVoice = voices.find((v) => /^en-(US|GB)/i.test(v.lang) && /premium|enhanced/i.test(v.name))
+    || voices.find((v) => /^en-(US|GB)/i.test(v.lang)) || null;
 }
 if (synth) {
   pickVoice();
@@ -102,8 +105,10 @@ export function speak(md, { button, onEnd } = {}) {
     if (synth.paused) synth.resume();
     queue = chunks.map((c, i) => {
       const u = new SpeechSynthesisUtterance(c);
-      u.lang = "he-IL";
-      try { if (heVoice) u.voice = heVoice; } catch { /* lang alone is enough */ }
+      // English sentences (English lessons) get an English voice.
+      const english = /[A-Za-z]/.test(c) && !/[\u0590-\u05FF]/.test(c);
+      u.lang = english ? "en-US" : "he-IL";
+      try { const v = english ? enVoice : heVoice; if (v) u.voice = v; } catch { /* lang alone is enough */ }
       u.rate = 1;
       u.onerror = (e) => {
         if (e.error === "interrupted" || e.error === "canceled") return;

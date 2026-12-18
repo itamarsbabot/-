@@ -22,6 +22,8 @@ export function renderRich(text = "") {
   s = s.replace(/\$\$[\s\S]*$/, "…");
 
   let html = window.marked ? window.marked.parse(s, { breaks: true }) : esc(s).replace(/\n/g, "<br>");
+  // English paragraphs (e.g. in the English lessons) should read left-to-right.
+  html = html.replace(/<(p|li|h[1-6]|blockquote|td|th)>/g, '<$1 dir="auto">');
   html = html
     .replace(/(?:<p>)?\u0000V(\d+)\u0000(?:<\/p>)?/g, (_, i) => renderVisual(visuals[+i].kind, visuals[+i].body))
     .replace(/(?:<p>)?\u0000DRAWING\u0000(?:<\/p>)?/g, '<div class="visual-loading">✏️ מציירת שרטוט…</div>');
