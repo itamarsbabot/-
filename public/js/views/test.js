@@ -1,5 +1,6 @@
 // Quiz (5 questions, 20 min) and Bagrut-style exam (4 multi-part questions, 90 min).
 import { h, setRich, toast, renderRich } from "../render.js";
+import { g, gx } from "../gender.js";
 import { store } from "../store.js";
 import { askTutor, extractJSON } from "../api.js";
 import { Composer } from "../composer.js";
@@ -67,7 +68,7 @@ export function testView(kind) {
     root.replaceChildren(
       h("div", { class: "view-head" }, h("h2", {}, K.name, h("span", { class: "muted" }, ` · ${SUBJECTS[subject].name}`))),
       h("p", { class: "muted" }, K.desc),
-      h("h3", {}, `בחרי עד ${K.maxTopics} נושאים`, weak.length ? h("small", { class: "muted" }, " (מסומנים בכתום – נושאים לחיזוק)") : null),
+      h("h3", {}, gx(`בחרי עד ${K.maxTopics} נושאים`), weak.length ? h("small", { class: "muted" }, " (מסומנים בכתום – נושאים לחיזוק)") : null),
       chips,
       h("div", { class: "row" },
         h("label", { class: "field" }, h("span", {}, "זמן"), minutes),
@@ -187,7 +188,7 @@ export function testView(kind) {
         for (const im of v.images) content.push(asBlock(im));
       }
       if (gnFiles.length) {
-        content.push({ type: "text", text: `\n\nבנוסף, ${store.settings.name || "התלמידה"} פתרה את המבחן על דף / ב-GoodNotes. אלה דפי הפתרון שלה – בדקי לפיהם כל סעיף (ובמקרה של סתירה, הדפים קובעים):` });
+        content.push({ type: "text", text: `\n\nבנוסף, ${store.settings.name || "התלמיד/ה"} ${g("פתרה", "פתר")} את המבחן על דף / ב-GoodNotes. אלה דפי הפתרון ${g("שלה", "שלו")} – בדקי לפיהם כל סעיף (ובמקרה של סתירה, הדפים קובעים):` });
         for (const f of gnFiles) content.push(asBlock(f));
       }
 

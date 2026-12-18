@@ -14,7 +14,7 @@ export async function askTutor({ mode, subject, messages, onText, signal }) {
 // Name, grade and notes from settings, for the tutor's instructions.
 export function studentInfo() {
   const S = store.settings;
-  return { name: S.name || "ליה", grade: S.grade || "י", about: S.about || "" };
+  return { name: S.name || "ליה", gender: S.gender === "male" ? "male" : "female", grade: S.grade || "י", about: S.about || "" };
 }
 
 // ---------- Gemini (free tier, called straight from the device) ----------

@@ -1,4 +1,5 @@
 import { h, setRich, toast } from "../render.js";
+import { gx } from "../gender.js";
 import { store } from "../store.js";
 import { askTutor, userContent, extractJSON } from "../api.js";
 import { Composer } from "../composer.js";
@@ -132,7 +133,7 @@ export function practiceView(params = {}) {
       h("label", { class: "field" }, h("span", {}, "קושי "), diffLabel, diff),
       h("button", { class: "btn primary", onclick: next }, "שאלה חדשה ←")),
     stage);
-  stage.append(h("p", { class: "muted center" }, "בחרי נושא וקושי ולחצי על \"שאלה חדשה\". הקושי מתעדכן אוטומטית לפי ההצלחה שלך."));
+  stage.append(h("p", { class: "muted center" }, gx("בחרי נושא וקושי ולחצי על \"שאלה חדשה\". הקושי מתעדכן אוטומטית לפי ההצלחה שלך.")));
   return { el, cleanup: () => { ctrl?.abort(); stopSpeaking(); } };
 }
 
@@ -141,5 +142,5 @@ export function loading(text) {
 }
 
 export function errorBox(msg, retry) {
-  return h("div", { class: "bubble error" }, `⚠️ ${msg} `, retry && h("button", { class: "btn small", onclick: retry }, "נסי שוב"));
+  return h("div", { class: "bubble error" }, `⚠️ ${gx(msg)} `, retry && h("button", { class: "btn small", onclick: retry }, gx("נסי שוב")));
 }

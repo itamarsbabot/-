@@ -1,4 +1,5 @@
 import { h, setRich, toast } from "../render.js";
+import { g, gx } from "../gender.js";
 import { store } from "../store.js";
 import { askTutor, userContent } from "../api.js";
 import { Composer } from "../composer.js";
@@ -40,7 +41,7 @@ export function chatView(mode) {
   const title = mode === "tutor" ? "שיעור פרטי" : "עזרה בשיעורי בית";
 
   const composer = new Composer({
-    placeholder: mode === "homework" ? "הקלידי את השאלה, או צלמי / כתבי בעט…" : "שאלי אותי כל דבר…",
+    placeholder: mode === "homework" ? gx("הקלידי את השאלה, או צלמי / כתבי בעט…") : g("שאלי אותי כל דבר…", "שאל אותי כל דבר…"),
     sendLabel: "שליחה ←",
     onSend: (v) => send(v),
     mic: true,
@@ -72,7 +73,7 @@ export function chatView(mode) {
   }
 
   function renderAll() {
-    const intro = INTRO[mode].replace("{name}", store.settings.name).replace("{subj}", SUBJECTS[subject].name);
+    const intro = gx(INTRO[mode]).replace("{name}", store.settings.name).replace("{subj}", SUBJECTS[subject].name);
     list.replaceChildren(bubble({ role: "assistant", text: intro }), ...msgs.map(bubble));
   }
 
@@ -124,8 +125,8 @@ export function chatView(mode) {
       if (e.name === "AbortError") return;
       b.remove();
       // Leave her message in place so she can retry.
-      const retry = h("div", { class: "bubble error" }, `⚠️ ${e.message} `,
-        h("button", { class: "btn small", onclick: () => { retry.remove(); const last = msgs.pop(); list.lastChild?.remove(); send({ text: last.text, images: last.images || [] }); } }, "נסי שוב"));
+      const retry = h("div", { class: "bubble error" }, `⚠️ ${gx(e.message)} `,
+        h("button", { class: "btn small", onclick: () => { retry.remove(); const last = msgs.pop(); list.lastChild?.remove(); send({ text: last.text, images: last.images || [] }); } }, gx("נסי שוב")));
       list.append(retry);
     } finally {
       b.classList.remove("typing");
@@ -134,7 +135,7 @@ export function chatView(mode) {
   }
 
   const chips = mode === "homework"
-    ? h("div", { class: "chips" }, ...HW_CHIPS.map(([label, text]) =>
+    ? h("div", { class: "chips" }, ...HW_CHIPS.map(([label, text]) => [gx(label), gx(text)]).map(([label, text]) =>
         h("button", { class: "chip", type: "button", onclick: () => {
           const v = composer.value();
           send({ text: v.text ? `${v.text}\n\n${text}` : text, images: v.images });
@@ -189,8 +190,8 @@ export function chatView(mode) {
 }
 
 function topicPicker(onPick) {
-  const sel = h("select", { class: "select", "aria-label": "בחרי נושא ללמידה" },
-    h("option", { value: "" }, "📚 בחרי נושא ללמוד…"),
+  const sel = h("select", { class: "select", "aria-label": gx("בחרי נושא ללמידה") },
+    h("option", { value: "" }, gx("📚 בחרי נושא ללמוד…")),
     ...topicOptions(store.subject));
   sel.addEventListener("change", () => { if (sel.value) { onPick(sel.value); sel.value = ""; } });
   return sel;
