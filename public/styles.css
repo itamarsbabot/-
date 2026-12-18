@@ -365,3 +365,26 @@ textarea.about { resize: vertical; font: inherit; }
 .faq summary { cursor: pointer; font-weight: 600; }
 .faq dt { font-weight: 600; margin-top: 10px; }
 .faq dd { margin: 2px 0 0; color: var(--muted); }
+
+/* ---- subject drop-down (more than 3 subjects) + subject colors ---- */
+.subject-switch.as-select { background: transparent; padding: 0; }
+.subject-select { font: inherit; font-weight: 600; color: var(--accent); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; min-height: 38px; max-width: 46vw; }
+:root[data-subject="english"] { --accent: #b91c1c; --accent-soft: #fee2e2; --user-bubble: #b91c1c; }
+:root[data-subject="history"] { --accent: #92400e; --accent-soft: #fef3c7; --user-bubble: #92400e; }
+:root[data-subject="civics"] { --accent: #1d4ed8; --accent-soft: #dbeafe; --user-bubble: #1d4ed8; }
+:root[data-subject="tanakh"] { --accent: #7c3aed; --accent-soft: #ede9fe; --user-bubble: #7c3aed; }
+:root[data-subject="lashon"] { --accent: #be185d; --accent-soft: #fce7f3; --user-bubble: #be185d; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-subject="english"] { --accent: #f87171; --accent-soft: #3a1717; }
+  :root:not([data-theme="light"])[data-subject="history"] { --accent: #fbbf24; --accent-soft: #33290d; }
+  :root:not([data-theme="light"])[data-subject="civics"] { --accent: #60a5fa; --accent-soft: #172554; }
+  :root:not([data-theme="light"])[data-subject="tanakh"] { --accent: #a78bfa; --accent-soft: #2e1065; }
+  :root:not([data-theme="light"])[data-subject="lashon"] { --accent: #f472b6; --accent-soft: #500724; }
+}
+:root[data-theme="dark"][data-subject="english"] { --accent: #f87171; --accent-soft: #3a1717; }
+:root[data-theme="dark"][data-subject="history"] { --accent: #fbbf24; --accent-soft: #33290d; }
+:root[data-theme="dark"][data-subject="civics"] { --accent: #60a5fa; --accent-soft: #172554; }
+:root[data-theme="dark"][data-subject="tanakh"] { --accent: #a78bfa; --accent-soft: #2e1065; }
+:root[data-theme="dark"][data-subject="lashon"] { --accent: #f472b6; --accent-soft: #500724; }
+.chips > .select { flex: 1 1 auto; min-width: 0; max-width: 62%; }
+.chips > .chip { flex: none; }

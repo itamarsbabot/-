@@ -8,7 +8,7 @@ import { settingsView } from "./views/settings.js";
 import { guard } from "./guard.js";
 import { syllabusView } from "./views/syllabus.js";
 import { seedLearnedTopics } from "./topics.js";
-import { applyChrome } from "./chrome.js";
+import { applyChrome, onSubjectChange } from "./chrome.js";
 import { refreshModels } from "./api.js";
 
 seedLearnedTopics();
@@ -63,16 +63,16 @@ window.addEventListener("beforeunload", (e) => {
   if (guard.leave) { e.preventDefault(); e.returnValue = ""; }
 });
 
-// Subject switch in the top bar.
-document.querySelectorAll("[data-subject]").forEach((b) =>
-  b.addEventListener("click", () => {
-    if (b.dataset.subject === store.subject) return;
-    if (guard.leave && !guard.leave()) return;
-    guard.leave = null;
-    store.setSetting("subject", b.dataset.subject);
-    applyChrome();
-    render();
-  }));
+// Subject switch in the top bar (built by chrome.js from the chosen subjects).
+onSubjectChange((subject) => {
+  if (subject === store.subject) return true;
+  if (guard.leave && !guard.leave()) return false;
+  guard.leave = null;
+  store.setSetting("subject", subject);
+  applyChrome();
+  render();
+  return true;
+});
 applyChrome();
 
 // Wait for KaTeX/marked (deferred scripts) before the first render.

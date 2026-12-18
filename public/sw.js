@@ -1,5 +1,5 @@
 // Offline shell: app files are cached, the tutor itself needs internet.
-const CACHE = "liya-tutor-v14";
+const CACHE = "liya-tutor-v15";
 const SHELL = [
   "./", "index.html", "styles.css", "manifest.webmanifest", "icons/icon.svg",
   "js/app.js", "js/api.js", "js/store.js", "js/render.js", "js/pad.js", "js/composer.js", "js/curriculum.js", "js/guard.js", "js/prompts.js", "js/topics.js", "js/visual.js", "js/speech.js", "js/goodnotes.js", "js/chrome.js",

@@ -29,7 +29,7 @@ function examBlocks(test, { space = false, results = null } = {}) {
 
 const KIND = {
   quiz: { name: "בוחן", make: "quiz-make", minutes: 20, maxTopics: 3, desc: "5 שאלות קצרות בהדרגת קושי · 20 דקות" },
-  exam: { name: "מבחן בגרות", make: "exam-make", minutes: 90, maxTopics: 5, desc: "4 שאלות עם סעיפים, בסגנון שאלון בגרות 5 יח״ל · 90 דקות" },
+  exam: { name: "מבחן בגרות", make: "exam-make", minutes: 90, maxTopics: 5, desc: "4 שאלות עם סעיפים, בסגנון שאלון בגרות · 90 דקות" },
 };
 
 export function testView(kind) {
