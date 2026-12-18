@@ -4,6 +4,7 @@
 //   fileToAttachment() – reads a photo or a PDF exported from GoodNotes, for the tutor.
 import { h, renderRich, toast } from "./render.js";
 import { fileToImage } from "./api.js";
+import { store } from "./store.js";
 
 const A4 = { w: 595.28, h: 841.89 };   // PDF points
 const PAGE_W = 794;                    // CSS px of the page we draw (A4 at 96 dpi)
@@ -31,7 +32,7 @@ function buildDoc(title, blocks) {
   const doc = h("div", { class: "pdf-doc", dir: "rtl" },
     h("header", { class: "pdf-head pdf-block" },
       h("h1", {}, title),
-      h("div", { class: "pdf-sub" }, `${date} · המורה של ליה`)));
+      h("div", { class: "pdf-sub" }, `${date} · המורה של ${store.settings.name || "ליה"}`)));
   for (const b of blocks) {
     const el = h("section", { class: "pdf-block" + (b.boxed ? " pdf-box" : "") });
     if (b.title) el.append(h("h2", {}, b.title));

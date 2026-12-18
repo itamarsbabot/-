@@ -8,6 +8,7 @@ import { settingsView } from "./views/settings.js";
 import { guard } from "./guard.js";
 import { syllabusView } from "./views/syllabus.js";
 import { seedLearnedTopics } from "./topics.js";
+import { applyChrome } from "./chrome.js";
 import { refreshModels } from "./api.js";
 
 seedLearnedTopics();
@@ -63,23 +64,16 @@ window.addEventListener("beforeunload", (e) => {
 });
 
 // Subject switch in the top bar.
-function syncSubject() {
-  for (const b of document.querySelectorAll("[data-subject]")) {
-    b.classList.toggle("on", b.dataset.subject === store.subject);
-    b.setAttribute("aria-selected", b.dataset.subject === store.subject);
-  }
-  document.documentElement.dataset.subject = store.subject;
-}
 document.querySelectorAll("[data-subject]").forEach((b) =>
   b.addEventListener("click", () => {
     if (b.dataset.subject === store.subject) return;
     if (guard.leave && !guard.leave()) return;
     guard.leave = null;
     store.setSetting("subject", b.dataset.subject);
-    syncSubject();
+    applyChrome();
     render();
   }));
-syncSubject();
+applyChrome();
 
 // Wait for KaTeX/marked (deferred scripts) before the first render.
 window.addEventListener("load", render);

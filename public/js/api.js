@@ -11,6 +11,12 @@ export async function askTutor({ mode, subject, messages, onText, signal }) {
   return askGemini({ mode, subject, messages, focus, onText, signal });
 }
 
+// Name, grade and notes from settings, for the tutor's instructions.
+export function studentInfo() {
+  const S = store.settings;
+  return { name: S.name || "ליה", grade: S.grade || "י", about: S.about || "" };
+}
+
 // ---------- Gemini (free tier, called straight from the device) ----------
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 const FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-2.5-flash"];
@@ -35,7 +41,7 @@ async function askGemini({ mode, subject, messages, focus, onText, signal }) {
   const key = store.settings.geminiKey;
   if (!key) throw new Error("חסר מפתח Gemini – הכניסי אותו בהגדרות ⚙︎");
   const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: buildSystemPrompt(mode, subject, focus) }] },
+    systemInstruction: { parts: [{ text: buildSystemPrompt(mode, subject, focus, studentInfo()) }] },
     contents: toGeminiContents(messages),
     generationConfig: {
       maxOutputTokens: 32768,
@@ -167,7 +173,7 @@ async function askClaudeServer({ mode, subject, messages, focus, onText, signal 
   const res = await fetch("api/tutor", {
     method: "POST",
     headers: { "content-type": "application/json", "x-access-code": store.settings.accessCode || "" },
-    body: JSON.stringify({ mode, subject, messages, focus }),
+    body: JSON.stringify({ mode, subject, messages, focus, student: studentInfo() }),
     signal,
   });
   if (!res.ok) {

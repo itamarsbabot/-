@@ -33,10 +33,10 @@ export function syllabusView() {
   const el = h("section", { class: "syllabus" },
     h("div", { class: "view-head" }, h("h2", {}, "הסילבוס ", h("span", { class: "muted" }, `· ${s.full}`))),
     h("p", { class: "muted" },
-      "סמני מה כבר למדתם ומה לומדים עכשיו. המורה, התרגולים והמבחנים ישתמשו רק בנושאים המסומנים (אם לא סימנת כלום – בנושאי כיתה י׳)."),
+      `סמני מה כבר למדתם ומה לומדים עכשיו. המורה, התרגולים והמבחנים ישתמשו רק בנושאים המסומנים (אם לא סימנת כלום – בנושאי כיתה ${store.settings.grade || "י"}׳, לפי ההגדרות).`),
     ...grades.map((g) => h("div", { class: "grade-block" },
       h("h3", { class: "grade-title" }, `כיתה ${g}`),
-      ...s.units.filter((u) => u.grade === g).map((u) => h("details", { class: "unit", open: g === "י" },
+      ...s.units.filter((u) => u.grade === g).map((u) => h("details", { class: "unit", open: g === (store.settings.grade || "י") },
         h("summary", {}, h("b", {}, u.title), h("span", { class: "muted small" }, ` · ${u.topics.length} נושאים`)),
         h("div", { class: "row small-row" },
           h("button", { class: "btn small ghost", onclick: (e) => {

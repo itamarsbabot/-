@@ -90,7 +90,7 @@ export function practiceView(params = {}) {
     btn.disabled = true;
     btn.textContent = "בודקת…";
     ctrl = new AbortController();
-    const prompt = `השאלה:\n${current.question}\n\nתשובה סופית רשמית: ${current.final_answer}\n\nפתרון רשמי:\n${current.solution}\n\nהתשובה של ליה${v.images.length ? " (כולל תמונה של כתב יד)" : ""}:\n${v.text || "(ראי תמונה)"}`;
+    const prompt = `השאלה:\n${current.question}\n\nתשובה סופית רשמית: ${current.final_answer}\n\nפתרון רשמי:\n${current.solution}\n\nהתשובה של ${store.settings.name || "התלמידה"}${v.images.length ? " (כולל תמונה של כתב יד)" : ""}:\n${v.text || "(ראי תמונה)"}`;
     try {
       const raw = await askTutor({ mode: "practice-grade", subject, signal: ctrl.signal, messages: [{ role: "user", content: userContent(prompt, v.images) }] });
       const r = extractJSON(raw);
