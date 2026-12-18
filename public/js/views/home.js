@@ -57,7 +57,7 @@ export function homeView() {
   const el = h("section", { class: "home" },
     h("div", { class: "hero" },
       h("h1", {}, `${greeting()}, ${store.settings.name}!`),
-      h("p", { class: "muted" }, `${subj.full} · מה עושים היום?`),
+      h("p", { class: "muted" }, `${subj.full} · כיתה ${store.settings.grade || "י"}׳ · מה עושים היום?`),
       recent.length ? h("p", { class: "stat-line" }, `השבוע: ${recent.length} שאלות תרגול · ממוצע ${avg}`) : null,
     ),
     photoButton(),

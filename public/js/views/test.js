@@ -180,14 +180,14 @@ export function testView(kind) {
       root.replaceChildren(prog);
 
       // Exam with official solutions, then each answer (text + handwriting images).
-      const content = [{ type: "text", text: `המבחן (כולל פתרונות רשמיים):\n${JSON.stringify(test)}\n\nזמן שנוצל: ${used} דקות.\n\nהתשובות של ליה:` }];
+      const content = [{ type: "text", text: `המבחן (כולל פתרונות רשמיים):\n${JSON.stringify(test)}\n\nזמן שנוצל: ${used} דקות.\n\nהתשובות של ${store.settings.name || "התלמידה"}:` }];
       for (const q of test.questions) for (const p of q.parts || []) {
         const v = answers.get(`${q.id}|${p.label}`).value();
         content.push({ type: "text", text: `\n— שאלה ${q.id}${p.label ? ` סעיף ${p.label}` : ""}: ${v.text || (v.images.length ? "(ראי תמונה)" : "(לא נענה)")}` });
         for (const im of v.images) content.push(asBlock(im));
       }
       if (gnFiles.length) {
-        content.push({ type: "text", text: "\n\nבנוסף, ליה פתרה את המבחן על דף / ב-GoodNotes. אלה דפי הפתרון שלה – בדקי לפיהם כל סעיף (ובמקרה של סתירה, הדפים קובעים):" });
+        content.push({ type: "text", text: `\n\nבנוסף, ${store.settings.name || "התלמידה"} פתרה את המבחן על דף / ב-GoodNotes. אלה דפי הפתרון שלה – בדקי לפיהם כל סעיף (ובמקרה של סתירה, הדפים קובעים):` });
         for (const f of gnFiles) content.push(asBlock(f));
       }
 

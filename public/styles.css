@@ -344,3 +344,24 @@ a.callout.setup { display: block; margin-top: 18px; text-decoration: none; color
 .dict-hint .link-btn { margin-inline-start: 8px; }
 .voice-test dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; font-size: 0.92rem; }
 .voice-test dt { color: var(--muted); }
+.subject-switch[hidden], .subject-switch button[hidden] { display: none; }
+
+/* ---- settings: student, setup steps, FAQ ---- */
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 4px 0; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.field small { display: block; margin-top: 2px; }
+textarea.about { resize: vertical; font: inherit; }
+.conn-state { font-weight: 600; padding: 8px 12px; border-radius: 10px; }
+.conn-state.ok { background: var(--good-soft); color: var(--good); }
+.conn-state.bad { background: var(--mid-soft); color: var(--mid); }
+.step { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 10px 0; }
+.step-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; font-weight: 700; }
+.step-body { flex: 1; min-width: 0; }
+.step-body ol, .step-body ul { margin: 6px 0; padding-inline-start: 20px; }
+.step-body li { margin: 4px 0; }
+.step-body code { direction: ltr; unicode-bidi: isolate; background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+.faq { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin: 10px 0; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq dt { font-weight: 600; margin-top: 10px; }
+.faq dd { margin: 2px 0 0; color: var(--muted); }

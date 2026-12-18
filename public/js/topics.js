@@ -10,7 +10,9 @@ export function focusTopics(subject) {
 export function pickerTopics(subject) {
   const focus = focusTopics(subject);
   if (focus.length) return focus;
-  return allTopics(subject).filter((t) => t.grade === "י").map((t) => t.name);
+  // nothing marked yet: the topics of her grade (from settings)
+  const grade = store.settings.grade || "י";
+  return allTopics(subject).filter((t) => t.grade === grade).map((t) => t.name);
 }
 
 // First time a subject is used: mark the topics the class already learned
