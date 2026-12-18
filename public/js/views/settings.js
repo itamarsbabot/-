@@ -150,6 +150,7 @@ export function settingsView() {
   const el = h("section", { class: "settings" },
     h("div", { class: "view-head" }, h("h2", {}, "הגדרות")),
     h("p", { class: "muted" }, "כל מה שצריך כדי להתחיל נמצא כאן – פרטי התלמיד/ה, חיבור המורה, והסבר מלא לכל שלב."),
+    h("p", {}, h("a", { class: "btn small ghost", href: "guide.html", target: "_blank", rel: "noopener" }, "📘 מדריך התקנה ושימוש מלא – לשיתוף ולהדפסה")),
     h("h3", {}, "👩‍🎓 התלמיד/ה"),
     studentBox,
     h("h3", {}, "🤖 חיבור המורה (בינה מלאכותית)"),
