@@ -126,17 +126,34 @@ function studentText(student = {}) {
   return `התלמידה שלך: ${name}, כיתה ${grade}׳. פני אליה בשמה כשזה טבעי.${about ? `\nעוד עליה (כתבו ההורים): ${about}` : ""}`;
 }
 
+// The instructions are written about a female student. For a male student,
+// switch every reference to the student (not the tutor's own wording).
+const TO_MALE = [
+  ['בגוף שני נקבה ("את", "תנסי", "חשבי")', 'בגוף שני זכר ("אתה", "תנסה", "חשוב")'],
+  ["פני אליה בשמה", "פני אליו בשמו"], ["עוד עליה", "עוד עליו"],
+  ["תלמידה", "תלמיד"],
+  ["מבקשת", "מבקש"], ["שולחת", "שולח"], ["כותבת", "כותב"], ["למדה", "למד"], ["לומדת", "לומד"],
+  ["תפתור בעצמה", "יפתור בעצמו"], ["הפתרון שלה", "הפתרון שלו"], ["התשובות שלה", "התשובות שלו"],
+  ["במקומה", "במקומו"], ["אותה מה היא חושבת", "אותו מה הוא חושב"],
+];
+function forGender(text, gender) {
+  if (gender !== "male") return text;
+  let out = text;
+  for (const [f, m] of TO_MALE) out = out.split(f).join(m);
+  return out;
+}
+
 export function buildSystemPrompt(mode, subject, focus = [], student = {}) {
   const s = SYLLABUS[subject] ? subject : "math";
   const modeText = (MODES[mode] || MODES.tutor) + (mode.includes("-") ? JSON_NOTE : "");
-  return `${BASE.replace("{{STUDENT}}", studentText(student))}
+  return forGender(`${BASE.replace("{{STUDENT}}", studentText(student))}
 
 מקצוע נוכחי: ${SYLLABUS[s].full}
 ${syllabusText(s, focus)}
 
 ${SUBJECT_NOTES[s] || ""}
 
-${modeText}`;
+${modeText}`, student.gender);
 }
 
 export const JSON_MODES = new Set(["practice-make", "practice-grade", "quiz-make", "exam-make", "exam-grade"]);

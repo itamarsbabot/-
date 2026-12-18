@@ -1,5 +1,6 @@
 // Answer box: keyboard text + quick math symbols + Apple Pencil pad + photo.
 import { h, toast } from "./render.js";
+import { gx } from "./gender.js";
 import { PencilPad } from "./pad.js";
 import { fileToAttachment, ATTACH_ACCEPT } from "./goodnotes.js";
 import { canListen, listen, canUseRecognition } from "./speech.js";
@@ -19,7 +20,7 @@ export class Composer {
     this.onDictated = onDictated;
     this.stopListening = null;
 
-    this.text = h("textarea", { class: "comp-text", rows: compact ? 1 : 3, placeholder, dir: "auto" });
+    this.text = h("textarea", { class: "comp-text", rows: compact ? 1 : 3, placeholder: gx(placeholder), dir: "auto" });
     this.text.addEventListener("input", () => this.autosize());
     // Paste an image (e.g. copied in GoodNotes with the lasso tool, or a screenshot).
     this.text.addEventListener("paste", (e) => {
@@ -47,7 +48,7 @@ export class Composer {
       h("button", { type: "button", class: "chip", onclick: () => this.file.click() }, "📷 תמונה / קובץ"),
       this.symBtn = h("button", { type: "button", class: "chip", onclick: () => this.toggleSymbols() }, "∑ סימנים"),
       h("span", { class: "spacer" }),
-      mic && canListen ? (this.micBtn = h("button", { type: "button", class: "mic-btn", "aria-label": "דיבור", title: "לחצי ודברי", onclick: () => this.toggleMic() }, "🎙️")) : null,
+      mic && canListen ? (this.micBtn = h("button", { type: "button", class: "mic-btn", "aria-label": "דיבור", title: gx("לחצי ודברי"), onclick: () => this.toggleMic() }, "🎙️")) : null,
       sendLabel && h("button", { type: "button", class: "btn primary", onclick: () => this.send() }, sendLabel),
     );
 
@@ -92,7 +93,7 @@ export class Composer {
     this.text.focus();
     if (!this.dictHint) {
       this.dictHint = h("div", { class: "dict-hint", role: "status" },
-        "🎤 לחצי על ", h("b", {}, "המיקרופון שבמקלדת"), " ודברי. עם מקלדת חיצונית: מקש 🎤 במקלדת, או כפתור 🎤 בפס הקטן שבתחתית המסך. כשתסיימי – לחצי שליחה.",
+        gx("🎤 לחצי על "), h("b", {}, "המיקרופון שבמקלדת"), gx(" ודברי. עם מקלדת חיצונית: מקש 🎤 במקלדת, או כפתור 🎤 בפס הקטן שבתחתית המסך. כשתסיימי – לחצי שליחה."),
         h("button", { type: "button", class: "link-btn", onclick: () => this.hideDictHint() }, "הבנתי"));
       this.text.before(this.dictHint);
     }

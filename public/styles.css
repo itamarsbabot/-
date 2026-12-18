@@ -388,3 +388,8 @@ textarea.about { resize: vertical; font: inherit; }
 :root[data-theme="dark"][data-subject="lashon"] { --accent: #f472b6; --accent-soft: #500724; }
 .chips > .select { flex: 1 1 auto; min-width: 0; max-width: 62%; }
 .chips > .chip { flex: none; }
+
+/* gender: two-button segmented control */
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; width: fit-content; }
+.seg-btn { font: inherit; border: 0; background: transparent; color: var(--muted); padding: 6px 22px; border-radius: 999px; min-height: 38px; cursor: pointer; }
+.seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: var(--shadow); }

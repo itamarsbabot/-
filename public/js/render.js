@@ -1,5 +1,6 @@
 // Markdown + LaTeX rendering. Math and visuals are cut out before Markdown so marked can't mangle them.
 import { renderVisual } from "./visual.js";
+import { gx } from "./gender.js";
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export function renderRich(text = "") {
@@ -57,7 +58,7 @@ export function h(tag, attrs = {}, ...children) {
 
 export function toast(msg, ms = 3000) {
   const t = document.getElementById("toast");
-  t.textContent = msg;
+  t.textContent = gx(msg);
   t.classList.add("show");
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove("show"), ms);

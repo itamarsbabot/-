@@ -1,4 +1,5 @@
 import { h, toast } from "../render.js";
+import { g } from "../gender.js";
 import { store } from "../store.js";
 import { checkGeminiKey, modelLabel } from "../api.js";
 import { speak, unlockSpeech, voiceInfo } from "../speech.js";
@@ -11,10 +12,21 @@ export function settingsView() {
 
   // ---------- 1. the student ----------
   const name = h("input", { class: "input", value: S.name || "ליה", "aria-label": "שם התלמיד/ה" });
+  // Female / male: how the tutor and the app address the student.
+  let gender = S.gender === "male" ? "male" : "female";
+  const genderBtns = [["female", "נקבה"], ["male", "זכר"]].map(([v, t]) => {
+    const b = h("button", { type: "button", class: "seg-btn", "aria-pressed": String(gender === v) }, t);
+    b.addEventListener("click", () => {
+      gender = v;
+      genderBtns.forEach((x, i) => x.setAttribute("aria-pressed", String(["female", "male"][i] === v)));
+      about.placeholder = v === "male" ? "למשל: אוהב אתגרים, מתקשה בגאומטריה, לומד בכיתה מדעית…" : "למשל: אוהבת אתגרים, מתקשה בגאומטריה, לומדת בכיתה מדעית…";
+    });
+    return b;
+  });
   const grade = h("select", { class: "select", "aria-label": "כיתה" },
     ...[["י", "כיתה י׳"], ["יא", "כיתה יא׳"], ["יב", "כיתה יב׳"]].map(([v, t]) => h("option", { value: v }, t)));
   grade.value = S.grade || "י";
-  const about = h("textarea", { class: "input about", rows: 3, placeholder: "למשל: אוהבת אתגרים, מתקשה בגאומטריה, לומדת בכיתה מדעית…" });
+  const about = h("textarea", { class: "input about", rows: 3, placeholder: g("למשל: אוהבת אתגרים, מתקשה בגאומטריה, לומדת בכיתה מדעית…", "למשל: אוהב אתגרים, מתקשה בגאומטריה, לומד בכיתה מדעית…") });
   about.value = S.about || "";
   const subjectBoxes = SUBJECT_IDS.map((id) => {
     const cb = h("input", { type: "checkbox", value: id, checked: enabledSubjects().includes(id) });
@@ -24,16 +36,21 @@ export function settingsView() {
     const subjects = subjectBoxes.filter((b) => b.cb.checked).map((b) => b.id);
     if (!subjects.length) return toast("צריך לבחור לפחות מקצוע אחד");
     store.setSetting("name", name.value.trim() || "ליה");
+    store.setSetting("gender", gender);
     store.setSetting("grade", grade.value);
     store.setSetting("about", about.value.trim());
     store.setSetting("subjects", subjects);
     applyChrome();
     toast("נשמר ✓");
+    location.hash === "#/settings" && window.dispatchEvent(new HashChangeEvent("hashchange"));
   } }, "שמירת פרטי התלמיד/ה");
 
   const studentBox = h("div", { class: "box" },
     h("label", { class: "field col" }, h("span", {}, "שם"), name,
       h("small", { class: "muted" }, "ברירת המחדל היא ליה. אפשר לשנות לשם של התלמיד/ה – המורה יפנה בשם הזה, והוא יופיע בראש המסך.")),
+    h("div", { class: "field col" }, h("span", {}, "מגדר"),
+      h("div", { class: "seg", role: "group", "aria-label": "מגדר" }, ...genderBtns),
+      h("small", { class: "muted" }, "המורה והאפליקציה יפנו בהתאם (\"צלמי\" / \"צלם\"). ברירת המחדל: נקבה.")),
     h("label", { class: "field col" }, h("span", {}, "כיתה"), grade,
       h("small", { class: "muted" }, "קובעת את נושאי ברירת המחדל בתרגול ובמבחנים, כל עוד לא סימנתם נושאים במסך 🗂️ הסילבוס.")),
     h("label", { class: "field col" }, h("span", {}, "מה כדאי שהמורה יידע (לא חובה)"), about),
@@ -219,7 +236,7 @@ function voiceTest() {
     const row = (k, val) => [h("dt", {}, k), h("dd", {}, val)];
     info.replaceChildren(
       ...row("הקראה", v.canSpeak ? "נתמכת ✓" : "לא נתמכת ✗"),
-      ...row("קול בעברית", v.hebrewVoice ? `${v.hebrewVoice} ✓` : v.voices ? "לא נמצא ✗ – צריך להוריד (ראי למטה)" : "עוד לא ידוע – לחצי \"השמעת בדיקה\""),
+      ...row("קול בעברית", v.hebrewVoice ? `${v.hebrewVoice} ✓` : v.voices ? "לא נמצא ✗ – צריך להוריד (פירוט למטה)" : "עוד לא ידוע – לחצו \"השמעת בדיקה\""),
       ...row("פתוח מ", v.standalone ? "אייקון במסך הבית" : "Safari"),
       ...row("דיבור במקום הקלדה", v.canListen ? "דרך כפתור 🎙️ באפליקציה" : "דרך המיקרופון שבמקלדת של האייפד 🎤"),
     );
@@ -231,7 +248,7 @@ function voiceTest() {
     h("div", { class: "row" },
       h("button", { type: "button", class: "btn", onclick: () => {
         unlockSpeech();
-        speak(`שלום ${store.settings.name}, זו בדיקת קול. אם את שומעת אותי, ההקראה עובדת.`);
+        speak(`שלום ${store.settings.name}, זו בדיקת קול. ${g("אם את שומעת אותי", "אם אתה שומע אותי")}, ההקראה עובדת.`);
         setTimeout(show, 600);
       } }, "▶️ השמעת בדיקה")),
     info,

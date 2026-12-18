@@ -1,4 +1,5 @@
 import { h } from "../render.js";
+import { gx } from "../gender.js";
 import { store } from "../store.js";
 import { SUBJECTS } from "../curriculum.js";
 import { fileToAttachment, ATTACH_ACCEPT } from "../goodnotes.js";
@@ -18,7 +19,7 @@ function photoButton() {
     if (!f) return;
     try {
       const im = await fileToAttachment(f);
-      openChatWith("homework", PAGE_ASK, [im]);
+      openChatWith("homework", gx(PAGE_ASK), [im]);
     } catch {
       toast("לא הצלחתי לקרוא את התמונה – נסי שוב");
     }
@@ -28,9 +29,9 @@ function photoButton() {
   return h("div", { class: "photo-cta" },
     h("button", { type: "button", class: "photo-btn", onclick: () => camera.click() },
       h("span", { class: "photo-icon", "aria-hidden": "true" }, "📷"),
-      h("span", {}, h("b", {}, "צלמי דף"), h("small", {}, "שאלה תקועה? צלמי ותקבלי עזרה")),
+      h("span", {}, h("b", {}, gx("צלמי דף")), h("small", {}, gx("שאלה תקועה? צלמי ותקבלי עזרה"))),
     ),
-    h("button", { type: "button", class: "link-btn", onclick: () => gallery.click() }, "או בחרי תמונה / PDF (גם מ-GoodNotes)"),
+    h("button", { type: "button", class: "link-btn", onclick: () => gallery.click() }, gx("או בחרי תמונה / PDF (גם מ-GoodNotes)")),
     camera, gallery);
 }
 
@@ -65,9 +66,9 @@ export function homeView() {
       ...CARDS.map((c) => h("a", { class: "card", href: c.href },
         h("span", { class: "card-icon", "aria-hidden": "true" }, c.icon),
         h("span", { class: "card-title" }, c.title),
-        h("span", { class: "card-text" }, c.text)))),
+        h("span", { class: "card-text" }, gx(c.text))))),
     store.settings.provider === "gemini" && !store.settings.geminiKey ? h("a", { class: "callout setup", href: "#/settings" },
-      "👋 פעם ראשונה? צריך לחבר את המורה – הכניסי מפתח Gemini חינמי בהגדרות ←") : null,
+      gx("👋 פעם ראשונה? צריך לחבר את המורה – הכניסי מפתח Gemini חינמי בהגדרות ←")) : null,
   );
   return { el };
 }
