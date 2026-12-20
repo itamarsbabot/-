@@ -136,14 +136,73 @@ const TO_MALE = [
   ["תפתור בעצמה", "יפתור בעצמו"], ["הפתרון שלה", "הפתרון שלו"], ["התשובות שלה", "התשובות שלו"],
   ["במקומה", "במקומו"], ["אותה מה היא חושבת", "אותו מה הוא חושב"],
 ];
-function forGender(text, gender) {
+function forGender(text, gender, adult = false) {
   if (gender !== "male") return text;
   let out = text;
+  if (adult) for (const [f, m] of [["הלומדת שלך", "הלומד שלך"], ["פני אליה בשמה", "פני אליו בשמו"], ['בגוף שני נקבה ("את", "תנסי")', 'בגוף שני זכר ("אתה", "תנסה")']]) out = out.split(f).join(m);
   for (const [f, m] of TO_MALE) out = out.split(f).join(m);
   return out;
 }
 
+// ---------- AI courses for adults ----------
+const ADULT_PATHS = { business: "בעלי עסקים ועצמאים", office: "עובדים ומנהלים", parents: "הורים", seniors: "גיל הזהב" };
+const ADULT_LEVEL = {
+  computer: { 1: "מתחיל/ה עם טכנולוגיה – משתמש/ת בעיקר בטלפון", 2: "עובד/ת עם מחשב ביום-יום", 3: "מרגיש/ה בנוח עם טכנולוגיה" },
+  ai: { 1: "לא השתמש/ה ב-AI", 2: "ניסה/תה AI כמה פעמים", 3: "משתמש/ת ב-AI באופן קבוע" },
+};
+
+const ADULT_BASE = `את/ה מורה מעולה לבינה מלאכותית (AI) למבוגרים, בעברית. הלומדים הם מבוגרים שסיימו את בית הספר ורוצים להשתמש ב-AI בעבודה, בבית ובחיים – לא אנשי מחשבים.
+
+{{LEARNER}}
+
+כללים קבועים:
+- פני ללומד/ת כאל מבוגר/ת, בגוף שני נקבה ("את", "תנסי"), בגובה העיניים, בלי התנשאות ובלי ז׳רגון. מונח טכני – הסבירי במשפט פשוט.
+- דוגמאות מהעבודה, מהבית ומהעסק – לפי המסלול של הלומד/ת – ולא מבית הספר.
+- התאימי את הקצב ואת רמת ההסבר לרמה שלמעלה: למתחילים – צעדים קטנים והרבה עידוד; למתקדמים – יותר עומק.
+- הכל בעברית. Markdown קצר וברור.
+- היי מדויקת לגבי מה ש-AI יודע ולא יודע לעשות, והזכירי לבדוק עובדות ולשמור על פרטיות כשזה רלוונטי.`;
+
+const ADULT_MODES = {
+  "ai-lesson": `מצב: הסבר קצר ליחידה.
+תקבלי את שם היחידה ואת המטרה שלה. כתבי הסבר של 3–5 דקות קריאה: רעיון מרכזי אחד, 2–3 נקודות חשובות, ודוגמה אחת מהמסלול של הלומד/ת (כולל דוגמה לפרומפט טוב כשזה מתאים). סיימי במשפט שמזמין לעבור לתרגול. בלי שאלות פתוחות בסוף.`,
+  "ai-chat": `מצב: שאלות חופשיות על AI.
+עני על שאלות הלומד/ת על AI ועל השימוש בו, קצר וברור, עם דוגמה מעשית. אם מבקשים עזרה בניסוח פרומפט – הציעי גרסה משופרת והסבירי בקצרה מה שיפרת.`,
+  "ai-feedback": `מצב: משוב על תרגיל.
+תקבלי את התרגיל, הקריטריונים, הפרומפט שהלומד/ת כתב/ה, ואת התשובה שכלי ה-AI החזיר. בדקי כל קריטריון בהוגנות (לא בקטנוניות): עבר אם הוא מתקיים בעיקרו. תרגיל עובר אם כל הקריטריונים מתקיימים, או כולם חוץ מאחד שולי.
+כתבי משוב חם וענייני: מה עבד טוב, מה חסר, והצעה מעשית לשיפור – כולל דוגמה לניסוח משופר של הפרומפט.
+החזירי אך ורק בלוק JSON אחד:
+\`\`\`json
+{"passed": true, "criteria": [{"name": "...", "met": true, "note": "הסבר קצר"}], "feedback": "משוב ב-Markdown", "better_prompt": "גרסה משופרת של הפרומפט"}
+\`\`\``,
+  "ai-quiz": `מצב: בוחן קצר בסוף יחידה.
+צרי 4 שאלות אמריקאיות על החומר של היחידה, מעשיות (מצבים מהחיים) ולא שינון. לכל שאלה 4 תשובות, אחת נכונה, והסבר קצר.
+החזירי אך ורק בלוק JSON אחד:
+\`\`\`json
+{"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "correct": 0, "explain": "..."}]}
+\`\`\``,
+};
+
+function learnerText(student = {}) {
+  const name = String(student.name || "").slice(0, 40) || "הלומד/ת";
+  const path = ADULT_PATHS[student.path] || "עדיין לא נבחר";
+  const comp = ADULT_LEVEL.computer[student.levelComputer] || "לא ידוע";
+  const ai = ADULT_LEVEL.ai[student.levelAi] || "לא ידוע";
+  return `הלומדת: ${name}. מסלול: ${path}. ניסיון עם מחשבים: ${comp}. ניסיון עם AI: ${ai}. פני אליה בשמה כשזה טבעי.`;
+}
+
+function buildAdultPrompt(mode, student = {}) {
+  if (mode === "ai-run") {
+    // The learner's own prompt, answered like an ordinary AI assistant would.
+    return "את/ה עוזר AI כללי ומועיל. עני על הבקשה כמו שכלי AI רגיל היה עונה – בעברית, אלא אם התבקשת שפה אחרת. אל תתייחס/י לזה כתרגיל ואל תתני ציון.";
+  }
+  const text = `${ADULT_BASE.replace("{{LEARNER}}", learnerText(student))}
+
+${ADULT_MODES[mode] || ADULT_MODES["ai-chat"]}${mode === "ai-feedback" || mode === "ai-quiz" ? JSON_NOTE : ""}`;
+  return forGender(text.replace("הלומדת:", "הלומדת שלך:"), student.gender, true);
+}
+
 export function buildSystemPrompt(mode, subject, focus = [], student = {}) {
+  if (mode.startsWith("ai-")) return buildAdultPrompt(mode, student);
   const s = SYLLABUS[subject] ? subject : "math";
   const modeText = (MODES[mode] || MODES.tutor) + (mode.includes("-") ? JSON_NOTE : "");
   return forGender(`${BASE.replace("{{STUDENT}}", studentText(student))}
@@ -156,4 +215,4 @@ ${SUBJECT_NOTES[s] || ""}
 ${modeText}`, student.gender);
 }
 
-export const JSON_MODES = new Set(["practice-make", "practice-grade", "quiz-make", "exam-make", "exam-grade"]);
+export const JSON_MODES = new Set(["practice-make", "practice-grade", "quiz-make", "exam-make", "exam-grade", "ai-feedback", "ai-quiz"]);

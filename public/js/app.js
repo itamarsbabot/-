@@ -10,21 +10,27 @@ import { syllabusView } from "./views/syllabus.js";
 import { seedLearnedTopics } from "./topics.js";
 import { applyChrome, onSubjectChange } from "./chrome.js";
 import { refreshModels } from "./api.js";
+import { adultHomeView, aiUnitView } from "./views/adult.js";
+
+const adult = () => store.settings.track === "adult";
+// Adults see only the AI courses; school screens send them back home.
+const school = (view) => (p) => (adult() ? adultHomeView(p) : view(p));
 
 seedLearnedTopics();
 // Keep the Gemini model list current (new models, retired ones) – quietly.
 refreshModels().catch(() => {});
 
 const routes = {
-  "": homeView,
-  tutor: (p) => chatView("tutor", p),
-  homework: (p) => chatView("homework", p),
-  practice: practiceView,
-  quiz: (p) => testView("quiz", p),
-  exam: (p) => testView("exam", p),
-  progress: progressView,
+  "": (p) => (adult() ? adultHomeView(p) : homeView(p)),
+  tutor: (p) => chatView(adult() ? "ai-chat" : "tutor", p),
+  homework: school((p) => chatView("homework", p)),
+  practice: school(practiceView),
+  quiz: school((p) => testView("quiz", p)),
+  exam: school((p) => testView("exam", p)),
+  progress: school(progressView),
   settings: settingsView,
-  syllabus: syllabusView,
+  syllabus: school(syllabusView),
+  unit: (p) => (adult() ? aiUnitView(p) : homeView(p)),
 };
 
 let cleanup = null;

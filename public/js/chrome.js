@@ -16,7 +16,7 @@ export function onSubjectChange(fn) { changeHandler = fn; }
 function buildSwitch(enabled) {
   const sw = document.querySelector(".subject-switch");
   if (!sw) return;
-  sw.hidden = enabled.length < 2;
+  sw.hidden = enabled.length < 2 || store.settings.track === "adult";
   if (enabled.length <= 3) {
     sw.className = "subject-switch";
     sw.setAttribute("role", "tablist");

@@ -16,6 +16,7 @@ export function openChatWith(mode, text, images = []) {
 }
 
 const INTRO = {
+  "ai-chat": "שלום {name}! כאן אפשר לשאול כל שאלה על AI: איך מנסחים פרומפט, איזה כלי מתאים למה, או מה לעשות כשהתשובה לא טובה. אפשר להקליד, לדבר או לצרף צילום מסך.",
   tutor: "היי {name}! אני המורה הפרטי שלך ב{subj}. אפשר לבקש שאסביר נושא, לשאול שאלה, או לבחור נושא מהרשימה למטה. אפשר להקליד, לכתוב בעט או לצלם.",
   homework: "שולחים לי את השאלה – צילום של הדף, כתב יד בעט או הקלדה. אני לא אפתור במקומך 😉 – אכוון אותך עד שתגיעי לבד. כשתצטרכי: **רמז**, **הצעד הבא**, **בדיקה** של מה שכתבת, או **פתרון מלא**.",
 };
@@ -38,7 +39,8 @@ export function chatView(mode) {
   let ctrl = null;
 
   const list = h("div", { class: "chat-list", "aria-live": "polite" });
-  const title = mode === "tutor" ? "שיעור פרטי" : "עזרה בשיעורי בית";
+  const title = mode === "tutor" ? "שיעור פרטי" : mode === "ai-chat" ? "שאלות חופשיות על AI" : "עזרה בשיעורי בית";
+  const subjName = mode === "ai-chat" ? "קורסי AI" : SUBJECTS[subject].name;
 
   const composer = new Composer({
     placeholder: mode === "homework" ? gx("הקלידי את השאלה, או צלמי / כתבי בעט…") : g("שאלי אותי כל דבר…", "שאל אותי כל דבר…"),
@@ -73,7 +75,7 @@ export function chatView(mode) {
   }
 
   function renderAll() {
-    const intro = gx(INTRO[mode]).replace("{name}", store.settings.name).replace("{subj}", SUBJECTS[subject].name);
+    const intro = gx(INTRO[mode]).replace("{name}", store.settings.name).replace("{subj}", subjName);
     list.replaceChildren(bubble({ role: "assistant", text: intro }), ...msgs.map(bubble));
   }
 
@@ -140,6 +142,7 @@ export function chatView(mode) {
           const v = composer.value();
           send({ text: v.text ? `${v.text}\n\n${text}` : text, images: v.images });
         } }, label)))
+    : mode === "ai-chat" ? h("div", { class: "chips" }, ...["איך כותבים פרומפט טוב?", "איך בודקים אם ה-AI צודק?", "איזה כלי AI מתאים לי?"].map((q) => h("button", { class: "chip", type: "button", onclick: () => send({ text: q, images: [] }) }, q)))
     : h("div", { class: "chips" },
         topicPicker((topic) => send({ text: `אני רוצה ללמוד את הנושא: ${topic}. תתחילי מהבסיס ותבני לי הבנה עמוקה.`, images: [] })),
         h("button", { class: "chip", type: "button", onclick: () => send({ text: VISUAL_ASK, images: [] }) }, "📊 תראי לי בשרטוט"));
@@ -162,10 +165,10 @@ export function chatView(mode) {
 
   const el = h("section", { class: "chat" },
     h("div", { class: "view-head" },
-      h("h2", {}, title, h("span", { class: "muted" }, ` · ${SUBJECTS[subject].name}`)),
+      h("h2", {}, title, h("span", { class: "muted" }, ` · ${subjName}`)),
       h("div", { class: "row tight" }, voiceBtn,
       goodnotesButton("📤 GoodNotes", () => ({
-        title: `${title} – ${SUBJECTS[subject].name}`,
+        title: `${title} – ${subjName}`,
         blocks: msgs.length
           ? msgs.map((m) => m.role === "user"
               ? { title: "❓ " + store.settings.name, md: (m.text || "") + ((m.images || []).length || m.hadImage ? "\n\n_(צורפה תמונה או קובץ)_" : ""), boxed: true }

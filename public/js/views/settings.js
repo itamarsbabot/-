@@ -37,27 +37,45 @@ export function settingsView() {
     if (!subjects.length) return toast("צריך לבחור לפחות מקצוע אחד");
     store.setSetting("name", name.value.trim() || "ליה");
     store.setSetting("gender", gender);
+    store.setSetting("track", track);
     store.setSetting("grade", grade.value);
     store.setSetting("about", about.value.trim());
     store.setSetting("subjects", subjects);
     applyChrome();
     toast("נשמר ✓");
     location.hash === "#/settings" && window.dispatchEvent(new HashChangeEvent("hashchange"));
-  } }, "שמירת פרטי התלמיד/ה");
+  } }, "שמירה");
+
+  // Who uses the app: a high-school student, or an adult taking the AI courses.
+  let track = S.track === "adult" ? "adult" : "school";
+  const schoolOnly = [];
+  const syncTrack = () => schoolOnly.forEach((el) => { el.hidden = track === "adult"; });
+  const trackBtns = [["school", "🎒 תלמיד/ה בתיכון"], ["adult", "🧑‍💼 מבוגר/ת – קורסי AI"]].map(([v, t]) => {
+    const b = h("button", { type: "button", class: "seg-btn", "aria-pressed": String(track === v) }, t);
+    b.addEventListener("click", () => { track = v; trackBtns.forEach((x, i) => x.setAttribute("aria-pressed", String(["school", "adult"][i] === v))); syncTrack(); });
+    return b;
+  });
+  const gradeField = h("label", { class: "field col" }, h("span", {}, "כיתה"), grade,
+    h("small", { class: "muted" }, "קובעת את נושאי ברירת המחדל בתרגול ובמבחנים, כל עוד לא סימנתם נושאים במסך 🗂️ הסילבוס."));
+  const subjectsField = h("div", { class: "field col" }, h("span", {}, "מקצועות – סמנו את המקצועות שלומדים"),
+    h("div", { class: "checks" }, ...subjectBoxes.map((b) => b.el)),
+    h("small", { class: "muted" }, "רק המקצועות שמסומנים יופיעו בראש המסך."));
+  schoolOnly.push(gradeField, subjectsField);
 
   const studentBox = h("div", { class: "box" },
+    h("div", { class: "field col" }, h("span", {}, "מי משתמש/ת באפליקציה?"),
+      h("div", { class: "seg wrap", role: "group", "aria-label": "סוג משתמש" }, ...trackBtns),
+      h("small", { class: "muted" }, "תלמידי תיכון – מקצועות בגרות. מבוגרים – קורסי AI (שימוש ב-AI בעבודה, בעסק, בבית ובגיל הזהב). לכל אחד מסך בית, תוכן והתקדמות משלו.")),
     h("label", { class: "field col" }, h("span", {}, "שם"), name,
       h("small", { class: "muted" }, "ברירת המחדל היא ליה. אפשר לשנות לשם של התלמיד/ה – המורה יפנה בשם הזה, והוא יופיע בראש המסך.")),
     h("div", { class: "field col" }, h("span", {}, "מגדר"),
       h("div", { class: "seg", role: "group", "aria-label": "מגדר" }, ...genderBtns),
       h("small", { class: "muted" }, "המורה והאפליקציה יפנו בהתאם (\"צלמי\" / \"צלם\"). ברירת המחדל: נקבה.")),
-    h("label", { class: "field col" }, h("span", {}, "כיתה"), grade,
-      h("small", { class: "muted" }, "קובעת את נושאי ברירת המחדל בתרגול ובמבחנים, כל עוד לא סימנתם נושאים במסך 🗂️ הסילבוס.")),
+    gradeField,
     h("label", { class: "field col" }, h("span", {}, "מה כדאי שהמורה יידע (לא חובה)"), about),
-    h("div", { class: "field col" }, h("span", {}, "מקצועות – סמנו את המקצועות שלומדים"),
-      h("div", { class: "checks" }, ...subjectBoxes.map((b) => b.el)),
-      h("small", { class: "muted" }, "רק המקצועות שמסומנים יופיעו בראש המסך.")),
+    subjectsField,
     h("div", { class: "row" }, saveStudent));
+  syncTrack();
 
   // ---------- 2. connecting the tutor (AI) ----------
   const provider = h("select", { class: "select" },
