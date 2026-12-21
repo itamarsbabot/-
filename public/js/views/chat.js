@@ -30,6 +30,8 @@ const HW_CHIPS = [
 ];
 
 const VISUAL_ASK = "תסבירי לי את זה שוב עם שרטוט או גרף, בבקשה.";
+// Drawings and graphs make sense only in these subjects (not English, Tanakh, Hebrew…).
+const VISUAL_SUBJECTS = new Set(["math", "physics", "biotech"]);
 
 export function chatView(mode) {
   const subject = store.subject;
@@ -137,7 +139,7 @@ export function chatView(mode) {
   }
 
   const chips = mode === "homework"
-    ? h("div", { class: "chips" }, ...HW_CHIPS.map(([label, text]) => [gx(label), gx(text)]).map(([label, text]) =>
+    ? h("div", { class: "chips" }, ...HW_CHIPS.filter(([label]) => VISUAL_SUBJECTS.has(subject) || !label.includes("📊")).map(([label, text]) => [gx(label), gx(text)]).map(([label, text]) =>
         h("button", { class: "chip", type: "button", onclick: () => {
           const v = composer.value();
           send({ text: v.text ? `${v.text}\n\n${text}` : text, images: v.images });
@@ -145,7 +147,7 @@ export function chatView(mode) {
     : mode === "ai-chat" ? h("div", { class: "chips" }, ...["איך כותבים פרומפט טוב?", "איך בודקים אם ה-AI צודק?", "איזה כלי AI מתאים לי?"].map((q) => h("button", { class: "chip", type: "button", onclick: () => send({ text: q, images: [] }) }, q)))
     : h("div", { class: "chips" },
         topicPicker((topic) => send({ text: `אני רוצה ללמוד את הנושא: ${topic}. תתחילי מהבסיס ותבני לי הבנה עמוקה.`, images: [] })),
-        h("button", { class: "chip", type: "button", onclick: () => send({ text: VISUAL_ASK, images: [] }) }, "📊 תראי לי בשרטוט"));
+        VISUAL_SUBJECTS.has(subject) && h("button", { class: "chip", type: "button", onclick: () => send({ text: VISUAL_ASK, images: [] }) }, "📊 תראי לי בשרטוט"));
 
   // Voice mode: answers are read aloud automatically, and speaking sends the question.
   const voiceBtn = canSpeak ? h("button", { type: "button", class: "btn small ghost voice-toggle" }) : null;
@@ -183,6 +185,9 @@ export function chatView(mode) {
   );
 
   renderAll();
+  // Keep the typing bar in view: on opening a conversation with history, and when tapping it.
+  composer.text.addEventListener("focus", () => setTimeout(() => composer.el.scrollIntoView({ block: "end", behavior: "smooth" }), 350));
+  if (msgs.length) setTimeout(() => composer.el.scrollIntoView({ block: "end" }), 60);
   if (handoff && handoff.mode === mode) {
     const t = handoff.text;
     const imgs = handoff.images || [];
