@@ -145,7 +145,7 @@ function forGender(text, gender, adult = false) {
 }
 
 // ---------- AI courses for adults ----------
-const ADULT_PATHS = { business: "בעלי עסקים ועצמאים", office: "עובדים ומנהלים", parents: "הורים", seniors: "גיל הזהב" };
+const ADULT_PATHS = { business: "בעלי עסקים ועצמאים", office: "עובדים ומנהלים", parents: "הורים", seniors: "גיל הזהב", pro: "מיישמי AI (מקצועי) – הטמעת AI ואוטומציות בארגון; כאן מותר להיכנס לעומק טכני (Make, n8n, API, JSON, סוכנים), תמיד עם הסבר פשוט קודם" };
 const ADULT_LEVEL = {
   computer: { 1: "מתחיל/ה עם טכנולוגיה – משתמש/ת בעיקר בטלפון", 2: "עובד/ת עם מחשב ביום-יום", 3: "מרגיש/ה בנוח עם טכנולוגיה" },
   ai: { 1: "לא השתמש/ה ב-AI", 2: "ניסה/תה AI כמה פעמים", 3: "משתמש/ת ב-AI באופן קבוע" },
