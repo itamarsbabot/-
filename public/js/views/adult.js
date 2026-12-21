@@ -5,7 +5,7 @@ import { askTutor, extractJSON } from "../api.js";
 import { Composer } from "../composer.js";
 import { CORE, PATHS, LEVELS, pathUnits, findUnit } from "../ai-course.js";
 import { canSpeak, speak, stopSpeaking, isSpeaking } from "../speech.js";
-import { goodnotesButton, exportPDF } from "../goodnotes.js";
+import { goodnotesButton } from "../goodnotes.js";
 import { g, gx } from "../gender.js";
 import { loading, errorBox } from "./practice.js";
 
@@ -42,14 +42,13 @@ export function adultHomeView() {
       h("div", { class: "bar-track" }, h("span", { class: "bar-fill good", style: `width:${Math.round((100 * done) / units.length)}%` })),
       next
         ? h("a", { class: "btn primary big", href: `#/unit?id=${next.id}` }, `${done ? "להמשיך" : "להתחיל"}: ${next.title} ←`)
-        : h("div", { class: "row" }, h("b", {}, "🎉 סיימת את כל הקורס!"), certificateButton(units))),
+        : h("div", { class: "row" }, h("b", {}, "🎉 סיימת את כל הקורס! אפשר לחזור לכל יחידה ולתרגל שוב."))),
     h("h3", {}, "ליבה משותפת"),
     h("div", { class: "unit-list" }, ...CORE.map(row)),
     h("h3", {}, `${PATHS[A.path].icon} המסלול שלך: ${PATHS[A.path].name}`),
     h("div", { class: "unit-list" }, ...PATHS[A.path].units.map((u, i) => row(u, CORE.length + i))),
     h("div", { class: "row" },
       h("a", { class: "btn ghost", href: "#/tutor" }, gx("💬 שאלות חופשיות על AI")),
-      done === units.length ? null : h("span", { class: "muted small" }, "📜 בסוף הקורס אפשר להפיק תעודת סיום"),
       h("button", { type: "button", class: "btn ghost small", onclick: () => {
         if (!confirm("לבחור מסלול ורמה מחדש? היחידות שכבר סיימת נשמרות.")) return;
         store.setAdult("path", ""); location.hash = "#/"; window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -87,19 +86,6 @@ function setupCard() {
       store.setAdult("path", path); store.setAdult("levelComputer", comp.value); store.setAdult("levelAi", ai.value);
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     } }, "שמירה והתחלה ←")));
-}
-
-function certificateButton(units) {
-  return h("button", { type: "button", class: "btn primary", onclick: () => {
-    const A = store.adult;
-    const name = store.settings.name || "";
-    const date = new Date().toLocaleDateString("he-IL");
-    exportPDF("תעודת סיום", [{
-      html: `<div class="cert"><div class="cert-top">🎓</div><h2>תעודת סיום</h2><p>מוענקת בזאת ל</p><p class="cert-name">${name.replace(/[<>&]/g, "")}</p>
-        <p>על ${g("השלמת", "השלמת")} קורס <b>שימוש ב-AI</b> – מסלול <b>${PATHS[A.path].name}</b></p>
-        <p class="muted">${units.length} יחידות: ${units.map((u) => u.title).join(" · ")}</p><p>${date}</p></div>`,
-    }], { fileName: `תעודת סיום – ${name}` });
-  } }, "📜 תעודת סיום (PDF)");
 }
 
 // ---------------- a unit ----------------

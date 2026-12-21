@@ -419,8 +419,4 @@ pre.better { white-space: pre-wrap; background: var(--surface-2); padding: 8px 1
 .quiz-opt input { margin-top: 6px; accent-color: var(--accent); }
 .quiz-opt.right { background: var(--good-soft); }
 .explain { margin: 6px 0 0; font-size: 0.92rem; }
-.pdf-doc .cert { text-align: center; border: 6px double #4f46e5; border-radius: 16px; padding: 60px 30px; margin-top: 30px; }
-.pdf-doc .cert h2 { font-size: 40px; margin: 10px 0 20px; }
-.pdf-doc .cert-top { font-size: 56px; }
-.pdf-doc .cert-name { font-size: 34px; font-weight: 700; color: #4f46e5; margin: 14px 0; }
 .field[hidden] { display: none; }
