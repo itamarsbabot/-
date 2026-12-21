@@ -420,3 +420,7 @@ pre.better { white-space: pre-wrap; background: var(--surface-2); padding: 8px 1
 .quiz-opt.right { background: var(--good-soft); }
 .explain { margin: 6px 0 0; font-size: 0.92rem; }
 .field[hidden] { display: none; }
+
+/* The typing bar stays in the page flow, under the conversation. Pinning it to
+   the bottom made it float to the middle on iPad when typing with a keyboard. */
+.chat-input { position: static; border-top: 1px solid var(--border); margin-top: 8px; }
